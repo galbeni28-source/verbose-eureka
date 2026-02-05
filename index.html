@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class-Screen-Beta</title>
+    <link rel="apple-touch-icon" href="logo.png">
+    <link rel="icon" type="image/png" href="logo.png">
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <style>
+        :root { --primary-blue: #007aff; --light-blue: #e1f5ff; --white: #ffffff; }
+        body { font-family: -apple-system, sans-serif; background: var(--light-blue); margin: 0; padding: 10px; display: flex; justify-content: center; }
+        
+        .container { background: var(--white); padding: 25px; border-radius: 20px; width: 100%; max-width: 450px; box-shadow: 0 10px 30px rgba(0,122,255,0.1); text-align: center; margin-top: 20px; position: relative; }
+        
+        /* Sprachauswahl direkt oben */
+        .lang-section { margin-bottom: 20px; text-align: left; }
+        .lang-search-input { width: 100%; padding: 12px; border-radius: 12px; border: 2px solid var(--primary-blue); outline: none; font-size: 14px; background: var(--white) url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="grey" viewBox="0 0 16 16"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/></svg>') no-repeat 95% center; }
+        .lang-dropdown-list { position: absolute; background: white; border: 1px solid #ddd; width: calc(100% - 50px); max-height: 200px; overflow-y: auto; border-radius: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.15); z-index: 999; margin-top: 5px; }
+        .lang-dropdown-list div { padding: 12px; cursor: pointer; border-bottom: 1px solid #f0f0f0; font-size: 14px; color: var(--primary-blue); }
+        .lang-dropdown-list div:hover { background: var(--light-blue); }
+
+        .hidden { display: none; }
+        input, select { width: 100%; padding: 14px; margin: 10px 0; border: 2px solid var(--light-blue); border-radius: 12px; font-size: 16px; box-sizing: border-box; }
+        .btn { background: var(--primary-blue); color: var(--white); border: none; padding: 15px; border-radius: 12px; width: 100%; font-weight: bold; cursor: pointer; }
+        
+        .row { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-radius: 10px; margin-bottom: 8px; font-weight: bold; }
+        .active { background: #e1f5ff; color: #004085; border-left: 6px solid #007aff; } 
+        .finished { background: #fff9c4; color: #856404; border-left: 6px solid #fbc02d; } 
+        .warning { background: #ffdada; color: #a30000; border-left: 6px solid #ff3b30; animation: shake 0.4s; } 
+        
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(4px); } 75% { transform: translateX(-4px); } }
+        h1 { color: var(--primary-blue); margin: 0; font-size: 26px; }
+        #qrcode { display: flex; justify-content: center; margin: 20px 0; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="lang-section" id="langArea">
+        <input type="text" id="langSearch" placeholder="Sprache wählen / Select Language..." onkeyup="filterLanguages()" onclick="showLangList()" class="lang-search-input">
+        <div id="langList" class="lang-dropdown-list hidden">
+            <div onclick="setLang('de')">Deutsch</div>
+            <div onclick="setLang('en')">English</div>
+            <div onclick="setLang('ar')">العربية (Arabisch)</div>
+            <div onclick="setLang('hu')">Magyar (Ungarisch)</div>
+            <div onclick="setLang('sv')">Svenska (Schwedisch)</div>
+            <div onclick="setLang('nl')">Nederlands (Niederländisch)</div>
+            <div onclick="setLang('ru')">Русский (Russisch)</div>
+            <div onclick="setLang('fr')">Français (Französisch)</div>
+            <div onclick="setLang('es')">Español (Spanisch)</div>
+            <div onclick="setLang('pt')">Português (Portugiesisch)</div>
+            <div onclick="setLang('da')">Dansk (Dänisch)</div>
+            <div onclick="setLang('uk')">Українська (Ukrainisch)</div>
+            <div onclick="setLang('ro')">Română (Rumänisch)</div>
+            <div onclick="setLang('fi')">Suomi (Finnisch)</div>
+            <div onclick="setLang('vi')">Tiếng Việt (Vietnamesisch)</div>
+            <div onclick="setLang('sk')">Slovenčina (Slowakisch)</div>
+            <div onclick="setLang('cs')">Čeština (Tschechisch)</div>
+            <div onclick="setLang('it')">Italiano (Italienisch)</div>
+            <div onclick="setLang('el')">Ελληνικά (Griechisch)</div>
+            <div onclick="setLang('tr')">Türkçe (Türkisch)</div>
+            <div onclick="setLang('hr')">Hrvatski (Kroatisch)</div>
+            <div onclick="setLang('zh')">Mandarin (Chinesisch)</div>
+        </div>
+    </div>
+
+    <div id="loginSection">
+        <h1 id="t-title">🖥️ Class-Screen</h1>
+        <p id="t-sub">Beta 2.0 | High-Speed</p>
+        <button class="btn" onclick="createNewLobby()" id="t-start">LOBBY STARTEN</button>
+    </div>
+
+    <div id="studentApp" class="hidden">
+        <h3 id="t-monitor">Überwachung aktiv</h3>
+        <input type="text" id="studentName" placeholder="Dein Name">
+        <select id="appSelect" onchange="sendData('Update')">
+            <option value="Start" id="t-select">-- App wählen --</option>
+            <optgroup label="Schule & Portals">
+                <option value="Mebis">Mebis</option>
+                <option value="ByCS">ByCS</option>
+                <option value="Schulmanager">Schulmanager</option>
+            </optgroup>
+            <optgroup label="Lernen & Quiz">
+                <option value="Anton">Anton</option>
+                <option value="Kahoot">Kahoot</option>
+                <option value="Quizlet">Quizlet</option>
+                <option value="Mathegym">Mathegym</option>
+                <option value="Duolingo">Duolingo</option>
+            </optgroup>
+            <optgroup label="Arbeiten">
+                <option value="Google Docs">Google Docs</option>
+                <option value="Word/Office">Word/Office</option>
+                <option value="Canva">Canva</option>
+                <option value="GoodNotes">GoodNotes</option>
+                <option value="Safari/Browser">Safari/Browser</option>
+            </optgroup>
+            <option value="Done" id="t-done">Fertig! 😎</option>
+        </select>
+    </div>
+
+    <div id="teacherApp" class="hidden">
+        <div id="counter">0 Schüler online</div>
+        <div id="studentList"></div>
+        <div id="qrcode"></div>
+        <button class="btn" style="background:#8e8e93;" onclick="location.reload()" id="t-end">Session beenden</button>
+    </div>
+</div>
+
+<script>
+    const langData = {
+        de: { title: "🖥️ Class-Screen", sub: "Beta 2.0 | High-Speed", start: "LOBBY STARTEN", monitor: "Überwachung aktiv", select: "-- App wählen --", done: "Fertig! 😎", end: "Session beenden", work: "Arbeitet", finished: "FERTIG", off: "OFF-TASK!", online: "Schüler online" },
+        en: { title: "🖥️ Class-Screen", sub: "Beta 2.0 | High-Speed", start: "START LOBBY", monitor: "Monitoring active", select: "-- Select App --", done: "Finished! 😎", end: "End Session", work: "Working", finished: "DONE", off: "OFF-TASK!", online: "Students online" },
+        hu: { title: "🖥️ Class-Screen", sub: "Béta 2.0", start: "LOBBI INDÍTÁSA", monitor: "Megfigyelés aktív", select: "-- Válassz alkalmazást --", done: "Kész! 😎", end: "Befejezés", work: "Dolgozik", finished: "KÉSZ", off: "KILÉPETT!", online: "diák online" },
+        tr: { title: "🖥️ Class-Screen", sub: "Beta 2.0", start: "LOBİYİ BAŞLAT", monitor: "İzleme aktif", select: "-- Uygulama seç --", done: "Bitti! 😎", end: "Bitir", work: "Çalışıyor", finished: "BİTTİ", off: "AYRILDI!", online: "Öğrenci bağlı" },
+        ru: { title: "🖥️ Class-Screen", sub: "Бета 2.0", start: "НАЧАТЬ ЛОББИ", monitor: "Мониторинг активен", select: "-- Выбрать приложение --", done: "Готово! 😎", end: "Завершить", work: "Работает", finished: "ГОТОВО", off: "ВЫШЕЛ!", online: "учеников онлайн" }
+    };
+
+    let currentLang = 'de';
+    function setLang(lang) {
+        currentLang = lang;
+        const t = langData[lang] || langData['en'];
+        document.getElementById('t-title').innerText = t.title;
+        document.getElementById('t-sub').innerText = t.sub;
+        document.getElementById('t-start').innerText = t.start;
+        document.getElementById('t-monitor').innerText = t.monitor;
+        document.getElementById('t-select').innerText = t.select;
+        document.getElementById('t-done').innerText = t.done;
+        document.getElementById('t-end').innerText = t.end;
+        document.getElementById('langSearch').value = "";
+        document.getElementById('langList').classList.add('hidden');
+        updateUI();
+    }
+
+    function showLangList() { document.getElementById('langList').classList.remove('hidden'); }
+    function filterLanguages() {
+        let input = document.getElementById('langSearch').value.toLowerCase();
+        let divs = document.getElementById('langList').getElementsByTagName('div');
+        for (let i = 0; i < divs.length; i++) { divs[i].style.display = divs[i].innerText.toLowerCase().includes(input) ? "" : "none"; }
+    }
+
+    let topic, students = {};
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('l')) {
+        topic = urlParams.get('l');
+        document.getElementById('loginSection').classList.add('hidden');
+        document.getElementById('studentApp').classList.remove('hidden');
+        document.getElementById('langArea').classList.add('hidden');
+        setInterval(() => sendData('Heartbeat'), 6000); 
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sendData('SWITCHED'); });
+    }
+
+    function createNewLobby() {
+        topic = "CSB-" + Math.random().toString(36).substring(2, 10).toUpperCase();
+        document.getElementById('loginSection').classList.add('hidden');
+        document.getElementById('teacherApp').classList.remove('hidden');
+        document.getElementById('langArea').classList.add('hidden');
+        new QRCode(document.getElementById("qrcode"), { text: window.location.origin + window.location.pathname + "?l=" + topic, width: 160, height: 160 });
+        const es = new EventSource(`https://ntfy.sh/${topic}/sse`);
+        es.onmessage = (e) => {
+            const d = JSON.parse(e.data); const m = JSON.parse(d.message);
+            students[m.n] = { a: m.a, t: Date.now(), i: m.i };
+            updateUI();
+        };
+    }
+
+    function sendData(i = 'Active') {
+        const n = document.getElementById('studentName').value.trim(), a = document.getElementById('appSelect').value;
+        if (topic && n && a !== "Start") fetch(`https://ntfy.sh/${topic}`, { method: 'POST', body: JSON.stringify({ n, a, i }) });
+    }
+
+    function updateUI() {
+        const list = document.getElementById('studentList'), t = langData[currentLang] || langData['en'];
+        if (!list) return;
+        list.innerHTML = "";
+        const keys = Object.keys(students).sort();
+        if(document.getElementById('counter')) document.getElementById('counter').innerText = keys.length + " " + t.online;
+        
+        keys.forEach(n => {
+            const s = students[n], diff = Date.now() - s.t;
+            let c = "active", txt = t.work;
+            if (s.a === 'Done') { c = "finished"; txt = t.finished; }
+            else if (s.i === 'SWITCHED' || diff > 12000) { c = "warning"; txt = t.off; }
+            const div = document.createElement('div');
+            div.className = "row " + c;
+            div.innerHTML = `<span>${n}<br><small style='font-size:10px;'>${txt}</small></span><span>${s.a}</span>`;
+            list.appendChild(div);
+        });
+    }
+
+    window.onclick = function(event) { if (!event.target.matches('.lang-search-input')) { document.getElementById('langList').classList.add('hidden'); } }
+    setInterval(updateUI, 1000);
+</script>
+</body>
+</html>
